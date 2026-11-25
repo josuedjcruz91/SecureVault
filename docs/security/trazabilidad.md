@@ -18,7 +18,7 @@ OWASP Top 10 es una guía para verificar controles y riesgos, no una certificaci
 | A01 Control de acceso | RLS, propiedad, revisión de sesión y rol, CSRF y proxy de destino fijo. | Verificado localmente. Permisos de Supabase y cabeceras de proxy hospedado pendientes. |
 | A02 Configuración | Helmet, CSP, HSTS, CORS exacto, guardia de origen y cookies seguras. | Cabeceras y rechazo HTTP local. HSTS/CSP y proxy reales pendientes. |
 | A03 Cadena de suministro | Lockfiles, npm ci, auditorías, Dependabot, Gitleaks y CI. | Auditorías y escaneo local. CI remota y reglas de rama pendientes. |
-| A04 Criptografía | Argon2id, AES-GCM y AAD, llaves versionadas, TLS autenticado. | Criptografía y persistencia verificadas. CA y hostname del pooler verificados con TLS 1.3. Autenticación PostgreSQL pendiente por rechazo 28P01 con la credencial actual. |
+| A04 Criptografía | Argon2id, AES-GCM y AAD, llaves versionadas, TLS autenticado. | Criptografía y persistencia verificadas. CA, hostname y autenticación de securevault_app verificados con TLS 1.3. |
 | A05 Inyección | Consultas parametrizadas, Zod, texto escapado por React, CSP. | Validaciones y manejo literal de texto probados localmente. |
 | A06 Diseño inseguro | STRIDE, fronteras, cuota de notas, límites, migraciones atómicas y mínimo privilegio. | Modelo documentado y rol probado localmente. Revisar permisos inherentes de Supabase. |
 | A07 Fallos de autenticación | Cuotas, bloqueo progresivo, sesión revocable, respuestas genéricas y recuperación de uso único. | Suite HTTP y PostgreSQL local. |
@@ -29,3 +29,7 @@ OWASP Top 10 es una guía para verificar controles y riesgos, no una certificaci
 ## Estado de producción
 
 RF-01 a RF-08 se probaron localmente. La verificación pública está pendiente para las ocho funciones. Los controles A01 a A10 se prueban en el alcance indicado arriba. El TLS 1.3 autenticado del pooler se verificó sin SQL en esa misma conexión. Supabase respondió SELECT 1 por la vía del conector y no se aplicó DDL remoto. Consulte las [evidencias de publicación](../evidence/produccion.md).
+
+## Evidencia posterior a la migración
+
+RF-01 y RF-04 tienen evidencia adicional de inserción sintética, cifrado y aislamiento en Supabase. RF-08 respondió 200 desde el backend local conectado. RF-02 y A01 tienen evidencia adicional de rechazo 401 sin sesión y 403 sin CSRF. A03 cuenta con una ejecución inicial exitosa de GitHub Actions. A04 se verificó con TLS 1.3 para securevault_app. Las demás pruebas funcionales públicas, cabeceras de hosting y correo real permanecen pendientes.

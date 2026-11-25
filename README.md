@@ -1,6 +1,6 @@
 # SecureVault
 
-Bóveda web para notas privadas y datos personales. Incluye cuentas, sesiones revocables, notas cifradas, perfil, recuperación por correo y administración. La aplicación se probó contra PostgreSQL local aislado. Consulta el [estado de Supabase y del despliegue](docs/evidence/produccion.md) antes de iniciarla con el pooler.
+Bóveda web para notas privadas y datos personales. Incluye cuentas, sesiones revocables, notas cifradas, perfil, recuperación por correo y administración. La aplicación se probó contra PostgreSQL aislado y el backend inició contra Supabase con el rol limitado. El [repositorio privado está publicado en GitHub](https://github.com/josuedjcruz91/SecureVault). Consulta el [estado de Supabase y del despliegue](docs/evidence/produccion.md) antes de iniciarla con el pooler.
 
 ## Instalación y arranque
 

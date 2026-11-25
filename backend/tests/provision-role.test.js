@@ -25,7 +25,7 @@ test('La provisión admite DDL auditado sin requerir acceso a parámetros de sup
   assert(db.calls.every(({ sql }) => !sql.includes('SET LOCAL log_parameter_max_length = 0')))
   assert.equal(db.calls[1].sql, 'SET LOCAL log_parameter_max_length_on_error = 0')
   const [verifier] = db.calls[2].values
-  assert(verifier.startsWith('SCRAM-SHA-256$65536:'))
+  assert(verifier.startsWith('SCRAM-SHA-256$4096:'))
   assert(!verifier.includes(password))
   assert(db.calls.every(({ sql }) => !sql.includes(verifier)))
 })

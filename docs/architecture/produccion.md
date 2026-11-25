@@ -56,3 +56,7 @@ Render Free bloquea las salidas SMTP a 25, 465 y 587. Para recuperación, usa un
 Crea una cuenta de demostración normal por el formulario. Crea la primera cuenta administrativa desde una terminal privada con npm run admin:create, según la [guía de migraciones](../../database/migraciones.md). Usa contraseñas aleatorias del gestor, guardadas allí, y entrega las credenciales por un canal privado. Para verificar recuperación usa un buzón dedicado que el responsable pueda consultar.
 
 Verifica redirección HTTP, HSTS, CSP, Helmet, ausencia de cabeceras de versión y errores genéricos. Con dos cuentas dedicadas comprueba registro, inicio y cierre, revocación, CRUD y aislamiento de notas, perfil, administración y bitácora. Verifica que la API rechace mutaciones sin CSRF. Confirma persistencia, prefijo Argon2id y ciphertext mediante consultas de solo lectura sobre los registros sintéticos. Evita las pruebas de DDL y las suites con instancias desechables contra producción. Documenta SHA, URLs, tiempos de arranque y resultados reales. Las auditorías externas quedan fuera de esta verificación de humo.
+
+## Estado actual
+
+El esquema y el rol limitado ya están activos en Supabase. El repositorio GitHub privado está publicado y pasó la primera ejecución de CI en main. La configuración de Render, Vercel y Brevo espera acceso a cuentas independientes. [Evidencia real](../evidence/produccion.md)

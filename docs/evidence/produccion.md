@@ -32,3 +32,18 @@ Pasaron 21 pruebas de backend sobre PostgreSQL aislado, incluida la provisión S
 | GitHub | El conector confirmó josuedjcruz91. La CLI local no encontró una sesión y la consulta al repositorio exacto devolvió 404. No existe remoto configurado en el workspace. |
 | Hosting y correo | No se encontró acceso local autorizado a Render o Vercel en CLI o entorno. No se encontraron ambas variables de Brevo configuradas en el entorno local. |
 | Regresión | 21 pruebas de backend con PostgreSQL aislado y una del proxy pasaron. Gitleaks escaneó los cinco commits preexistentes sin hallazgos. |
+
+## Migración remota y publicación privada
+
+| Verificación | Resultado |
+| --- | --- |
+| Conexión administrativa | node-postgres autenticó contra el Session pooler de SecureVault con TLS 1.3 y CA configurada. SELECT 1 AS connected devolvió 1. |
+| Migración | El SQL versionado quedó registrado en securevault.schema_migrations. Se crearon el esquema privado y las tablas users, notes, sessions, password_reset_tokens, security_events, rate_limits y schema_migrations. |
+| Provisión | La primera comprobación del rol nuevo devolvió 28P01 después de confirmar el DDL. Se reprovisionó únicamente securevault_app con SCRAM de 4096 iteraciones, compatible con el pooler. Un reintento posterior confirmó el acceso. La CA se conservó. [Notas de Supavisor](https://github.com/supabase/supavisor/releases) |
+| Rol de ejecución | db:check informó TLS 1.3, socket autorizado, base y rol verificados, y restrictedRole verdadero. El backend local usa securevault_app. La credencial administrativa queda en .env.migration, excluido de Git y separado del entorno de ejecución. |
+| Prueba remota de RLS | Con dos usuarios sintéticos dentro de una transacción revertida, el rol limitado registró las cuentas de prueba, escribió una nota cifrada, leyó y descifró la propia y obtuvo cero filas al leer o actualizar la ajena. Se comprobó que el contexto de identidad no sobrevivió al rollback. |
+| Permisos | Se verificó que el rol carece de BYPASSRLS, SUPERUSER, CREATEROLE, CREATEDB, CREATE en securevault y UPDATE, DELETE o TRUNCATE sobre la bitácora. Se observaron seis tablas con RLS y 13 políticas. |
+| Backend conectado | Express inició contra Supabase y respondió salud 200, notas sin sesión 401 y mutación sin CSRF 403 desde loopback. |
+| Asesores posteriores | Seguridad y salud sin avisos. Rendimiento señaló ocho políticas por auth_rls_initplan y diez índices sin uso registrado. Las políticas señaladas ya envuelven current_setting en subconsultas escalares. Se conservaron políticas e índices y queda pendiente evaluar planes con carga representativa. |
+| GitHub | Repositorio privado publicado con los seis commits originales. La ejecución inicial en main pasó. [Repositorio privado](https://github.com/josuedjcruz91/SecureVault) · [CI inicial](https://github.com/josuedjcruz91/SecureVault/actions/runs/45694909181) |
+| Hosting y correo | Render Free, Vercel Hobby y Brevo siguen pendientes de acceso autorizado. Aún no hay URLs de hosting, cookies públicas observadas ni entrega real de correo. |

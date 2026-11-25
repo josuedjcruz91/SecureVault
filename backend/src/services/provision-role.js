@@ -3,7 +3,8 @@ import { first } from './store.js'
 
 function scramVerifier(password) {
   const salt = randomBytes(16)
-  const iterations = 65536
+  // PostgreSQL default, compatible with hosted Supavisor.
+  const iterations = 4096
   const salted = pbkdf2Sync(password, salt, iterations, 32, 'sha256')
   const client = createHmac('sha256', salted).update('Client Key').digest()
   const stored = createHash('sha256').update(client).digest('base64')
