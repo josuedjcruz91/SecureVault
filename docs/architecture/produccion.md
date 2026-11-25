@@ -20,6 +20,7 @@ Verifica el proyecto jrblpialcgmdicmlsnoj y sigue el [procedimiento de migració
 ## 2. GitHub y CI
 
 1. Autentica GitHub CLI en la cuenta personal autorizada, con permisos para repositorio privado y para publicar el workflow. Antes de publicar, ejecuta Gitleaks sobre todo el historial y confirma que el árbol esté limpio.
+   La autorización en el navegador debe finalizar también en la terminal que inició gh auth login. Confirma gh auth status y gh api user --jq .login antes de crear el repositorio.
 2. Si el nombre está libre y no hay un remoto, ejecuta desde la raíz gh repo create SecureVault --private --source . --remote origin --push. Si el nombre ya existe, verifica la propiedad, privacidad e independencia antes de usar el remoto. Evita crear README o licencias remotas que interfieran con el historial local.
 3. Espera el resultado de GitHub Actions para el SHA que vas a desplegar. El flujo usa npm ci, ESLint, auditoría, PostgreSQL temporal para la integración, prueba del proxy, compilación y Gitleaks. No inicies el primer despliegue con una ejecución pendiente o fallida.
 4. Render y Vercel tienen despliegues automáticos desactivados en sus archivos de configuración. Si una protección de rama está disponible, exige los checks de CI. La promoción se hace manualmente desde el SHA verificado.

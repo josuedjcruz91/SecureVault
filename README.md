@@ -18,7 +18,7 @@ npm --prefix backend run dev
 npm --prefix frontend run dev
 ~~~
 
-Crea primero un archivo local backend/.env a partir de la [plantilla](backend/.env.example). Sigue el [procedimiento de migración](database/migraciones.md) para verificar el proyecto, configurar su CA y reemplazar la URL administrativa por la del rol de aplicación. Conserva la credencial administrativa fuera del entorno de ejecución.
+Crea primero un archivo local backend/.env a partir de la [plantilla](backend/.env.example). Sigue el [procedimiento de migración](database/migraciones.md) para verificar el proyecto, configurar su CA y reemplazar la URL administrativa por la del rol de aplicación. Si db:check devuelve 28P01 después de validar TLS, revisa la contraseña PostgreSQL de la URL de Session pooler en el panel del proyecto. Conserva la credencial administrativa fuera del entorno de ejecución.
 
 Abre http://127.0.0.1:5173. Vite reenvía /api al backend local en 3000. Mantén 127.0.0.1 en el navegador y en FRONTEND_URL para que coincidan el origen y las cookies. GET http://127.0.0.1:3000/health responde con el estado básico del servicio. Si utilizas la vista previa en 4173, ejecuta el backend con FRONTEND_URL=http://127.0.0.1:4173.
 

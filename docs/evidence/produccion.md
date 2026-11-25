@@ -22,3 +22,13 @@
 | Seguridad | Gitleaks se ejecutó en los commits y en el historial local. Los resultados de auditorías externas y pruebas de humo públicas quedan pendientes de un despliegue real. |
 
 Pasaron 21 pruebas de backend sobre PostgreSQL aislado, incluida la provisión SCRAM con un CREATEROLE no superusuario. Pasó la prueba del proxy. npm ci, ESLint y la compilación de Vite finalizaron correctamente. npm audit informó 0 vulnerabilidades en ambos paquetes. Las comprobaciones locales con dos usuarios y un administrador sintético siguen siendo la evidencia funcional. Consulte la [matriz RF y OWASP](../security/trazabilidad.md) y la [guía de despliegue](../architecture/produccion.md).
+
+## Reanudación del 25 de noviembre de 2026
+
+| Verificación | Resultado |
+| --- | --- |
+| Credencial del pooler actualizada | El valor pasó la validación de formato, referencia y CA. No se detectaron espacios en los extremos ni indicios de doble codificación. Dos intentos autenticados recibieron 28P01 y el diagnóstico clasificó contraseña rechazada. |
+| Estado remoto | El conector de Supabase volvió a obtener SELECT 1 y constató la ausencia del esquema securevault y del rol securevault_app. La migración y los asesores posteriores a la migración permanecen pendientes. |
+| GitHub | El conector confirmó josuedjcruz91. La CLI local no encontró una sesión y la consulta al repositorio exacto devolvió 404. No existe remoto configurado en el workspace. |
+| Hosting y correo | No se encontró acceso local autorizado a Render o Vercel en CLI o entorno. No se encontraron ambas variables de Brevo configuradas en el entorno local. |
+| Regresión | 21 pruebas de backend con PostgreSQL aislado y una del proxy pasaron. Gitleaks escaneó los cinco commits preexistentes sin hallazgos. |

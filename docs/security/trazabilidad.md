@@ -18,7 +18,7 @@ OWASP Top 10 es una guía para verificar controles y riesgos, no una certificaci
 | A01 Control de acceso | RLS, propiedad, revisión de sesión y rol, CSRF y proxy de destino fijo. | Verificado localmente. Permisos de Supabase y cabeceras de proxy hospedado pendientes. |
 | A02 Configuración | Helmet, CSP, HSTS, CORS exacto, guardia de origen y cookies seguras. | Cabeceras y rechazo HTTP local. HSTS/CSP y proxy reales pendientes. |
 | A03 Cadena de suministro | Lockfiles, npm ci, auditorías, Dependabot, Gitleaks y CI. | Auditorías y escaneo local. CI remota y reglas de rama pendientes. |
-| A04 Criptografía | Argon2id, AES-GCM y AAD, llaves versionadas, TLS autenticado. | Criptografía y persistencia verificadas. CA y hostname del pooler verificados con TLS 1.3. Autenticación PostgreSQL pendiente. |
+| A04 Criptografía | Argon2id, AES-GCM y AAD, llaves versionadas, TLS autenticado. | Criptografía y persistencia verificadas. CA y hostname del pooler verificados con TLS 1.3. Autenticación PostgreSQL pendiente por rechazo 28P01 con la credencial actual. |
 | A05 Inyección | Consultas parametrizadas, Zod, texto escapado por React, CSP. | Validaciones y manejo literal de texto probados localmente. |
 | A06 Diseño inseguro | STRIDE, fronteras, cuota de notas, límites, migraciones atómicas y mínimo privilegio. | Modelo documentado y rol probado localmente. Revisar permisos inherentes de Supabase. |
 | A07 Fallos de autenticación | Cuotas, bloqueo progresivo, sesión revocable, respuestas genéricas y recuperación de uso único. | Suite HTTP y PostgreSQL local. |
