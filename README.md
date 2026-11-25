@@ -1,6 +1,6 @@
 # SecureVault
 
-Bóveda web para notas privadas y datos personales. Incluye cuentas, sesiones revocables, notas cifradas, perfil, recuperación por correo y administración. La aplicación se probó contra PostgreSQL local aislado. Consulta el [estado de Supabase](docs/evidence/fase-2.md) antes de iniciarla con el pooler.
+Bóveda web para notas privadas y datos personales. Incluye cuentas, sesiones revocables, notas cifradas, perfil, recuperación por correo y administración. La aplicación se probó contra PostgreSQL local aislado. Consulta el [estado de Supabase y del despliegue](docs/evidence/produccion.md) antes de iniciarla con el pooler.
 
 ## Instalación y arranque
 
@@ -35,6 +35,7 @@ Abre http://127.0.0.1:5173. Vite reenvía /api al backend local en 3000. Mantén
 | DATA_ENCRYPTION_PREVIOUS_KEYS | Versiones antiguas en formato versión:llave, separadas por comas. |
 | SESSION_SECRET | Llave HMAC de 32 bytes en base64url. Rotarla invalida las sesiones. |
 | PROXY_SHARED_SECRET | Secreto compartido por Render y la función proxy de Vercel. Reservado para HTTPS en producción. |
+| BREVO_API_KEY, BREVO_FROM | Entrega de recuperación por HTTPS, compatible con Render Free. |
 | SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM | Entrega de recuperación. Puerto 465 con TLS o 587 con STARTTLS obligatorio. Se requieren todas juntas. |
 
 El frontend local usa rutas relativas. Vercel usa RENDER_API_ORIGIN y PROXY_SHARED_SECRET únicamente en la función de servidor.

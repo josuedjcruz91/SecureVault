@@ -6,7 +6,7 @@ El backend verifica origen y token CSRF en mutaciones. Un middleware reconstruye
 
 El pool admite cinco conexiones por instancia, espera hasta ocho segundos al conectar, cierra clientes inactivos a los diez segundos y recicla conexiones a los cinco minutos. Tiene límites de ejecución SQL de cinco segundos, de transacción inactiva de diez segundos y de consulta del cliente de siete segundos. La API limita JSON a 128 KiB. Registra eventos JSON sin los datos privados y mantiene la bitácora de seguridad en el mismo esquema privado.
 
-La recuperación almacena una huella de un token de un solo uso. La entrega SMTP ocurre desde el backend tras guardar la solicitud. Sin SMTP, la ruta informa indisponibilidad en forma uniforme. La verificación HTTP de salud conserva una respuesta mínima. Express verifica el rol limitado y la disponibilidad del esquema antes de empezar a escuchar.
+La recuperación almacena una huella de un token de un solo uso. La entrega por SMTP o por HTTPS con Brevo ocurre desde el backend tras guardar la solicitud. Sin proveedor configurado, la ruta informa indisponibilidad en forma uniforme. La verificación HTTP de salud conserva una respuesta mínima. Express verifica el rol limitado y la disponibilidad del esquema antes de empezar a escuchar.
 
 - [Flujo de datos](flujo.md)
 - [Producción](produccion.md)

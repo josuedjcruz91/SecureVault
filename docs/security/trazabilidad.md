@@ -7,7 +7,7 @@
 | RF-03 Roles | Autorización de servidor, UI protegida y protección del último admin. | Administrador sintético y usuario común en PostgreSQL local. Bootstrap hospedado pendiente. |
 | RF-04 Notas | CRUD, búsqueda privada, cifrado autenticado, paginación y cuota. | Dos usuarios, persistencia cifrada, acceso cruzado y navegación local. |
 | RF-05 Perfil | Cambios de nombre y contraseña, teléfono cifrado y enmascarado. | HTTP local y navegación del perfil. |
-| RF-06 Recuperación | Token efímero de un solo uso, consumo atómico y revocación. | Caducidad, concurrencia y transporte aislado probados. SMTP real pendiente. |
+| RF-06 Recuperación | Token efímero de un solo uso, consumo atómico y revocación. | Caducidad, concurrencia y transporte aislado probados. Recepción real pendiente. Transporte HTTPS para Render Free probado en aislamiento. |
 | RF-07 Administración | Cuentas, estado y roles; bitácora filtrable y alertas. | HTTP local. Operación administrativa remota y destino de alertas pendientes. |
 | RF-08 Salud | Respuesta mínima en Express. | Pruebas HTTP locales. |
 
@@ -18,10 +18,14 @@ OWASP Top 10 es una guía para verificar controles y riesgos, no una certificaci
 | A01 Control de acceso | RLS, propiedad, revisión de sesión y rol, CSRF y proxy de destino fijo. | Verificado localmente. Permisos de Supabase y cabeceras de proxy hospedado pendientes. |
 | A02 Configuración | Helmet, CSP, HSTS, CORS exacto, guardia de origen y cookies seguras. | Cabeceras y rechazo HTTP local. HSTS/CSP y proxy reales pendientes. |
 | A03 Cadena de suministro | Lockfiles, npm ci, auditorías, Dependabot, Gitleaks y CI. | Auditorías y escaneo local. CI remota y reglas de rama pendientes. |
-| A04 Criptografía | Argon2id, AES-GCM y AAD, llaves versionadas, TLS autenticado. | Criptografía y persistencia verificadas. Confianza de la CA de Supabase pendiente. |
+| A04 Criptografía | Argon2id, AES-GCM y AAD, llaves versionadas, TLS autenticado. | Criptografía y persistencia verificadas. CA y hostname del pooler verificados con TLS 1.3. Autenticación PostgreSQL pendiente. |
 | A05 Inyección | Consultas parametrizadas, Zod, texto escapado por React, CSP. | Validaciones y manejo literal de texto probados localmente. |
 | A06 Diseño inseguro | STRIDE, fronteras, cuota de notas, límites, migraciones atómicas y mínimo privilegio. | Modelo documentado y rol probado localmente. Revisar permisos inherentes de Supabase. |
 | A07 Fallos de autenticación | Cuotas, bloqueo progresivo, sesión revocable, respuestas genéricas y recuperación de uso único. | Suite HTTP y PostgreSQL local. |
 | A08 Integridad | Checksums de migración, AAD, validación y CI. | Prueba de manipulación y contexto GCM. CI hospedada pendiente. SRI no aplica porque no hay scripts de CDN externos. |
 | A09 Registro y alertas | Pino con redacción, bitácora protegida contra modificación y alertas por fallos. | Evento de alerta local, pruebas de permisos y escaneo de salida. Notificación externa pendiente. |
 | A10 Excepciones | Manejo global genérico, límites, cierre ordenado y arranque con verificación. | Suite HTTP local y rechazo TLS observado. Operación prolongada y fallos de infraestructura pendientes. |
+
+## Estado de producción
+
+RF-01 a RF-08 se probaron localmente. La verificación pública está pendiente para las ocho funciones. Los controles A01 a A10 se prueban en el alcance indicado arriba. El TLS 1.3 autenticado del pooler se verificó sin SQL en esa misma conexión. Supabase respondió SELECT 1 por la vía del conector y no se aplicó DDL remoto. Consulte las [evidencias de publicación](../evidence/produccion.md).

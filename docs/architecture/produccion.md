@@ -1,19 +1,57 @@
-# Preparación de producción
+# Despliegue de SecureVault
 
-## Render
+El objetivo de los planes gratuitos es una publicación académica no comercial. Render Free suspende el servicio tras 15 minutos sin tráfico y limita recursos y disponibilidad. Vercel Hobby admite uso personal o no comercial y, para integrar Git, utiliza un repositorio de cuenta personal. Si se requiere operación comercial o garantías de disponibilidad, la restricción de coste debe revisarse antes de cambiar de plan. [Render Free](https://render.com/docs/free) · [Vercel Hobby](https://vercel.com/docs/plans/hobby) · [Límites de Vercel](https://vercel.com/docs/limits)
 
-Usar render.yaml con raíz backend, Node.js 24, npm ci y npm start. Render termina HTTPS y Express confía en el proxy inmediato para el esquema HTTPS. La función de Vercel y Render comparten PROXY_SHARED_SECRET; la API productiva rechaza peticiones sin ese secreto e IP válida. El listener se publica solo después de validar conexión y esquema. El Blueprint usa la comprobación TCP del proveedor; probar GET /health mediante HTTPS desde fuera después del despliegue.
+~~~mermaid
+flowchart LR
+  github["GitHub privado · SecureVault"] --> ci["GitHub Actions · PostgreSQL aislado"]
+  ci -. "Publicación manual tras CI" .-> vercel["Vercel Hobby · frontend y proxy /api"]
+  ci -. "Publicación manual tras CI" .-> render["Render Free · Express"]
+  browser["Navegador"] -->|"HTTPS · mismo origen"| vercel
+  vercel -->|"HTTPS · proxy autenticado"| render
+  render -->|"TLS verificado · Session pooler"| supabase[("Supabase · securevault")]
+  render -->|"HTTPS · opcional"| mail["Brevo · recuperación"]
+~~~
 
-Configurar DATABASE_URL del rol limitado, DATABASE_CA_CERT, DATA_ENCRYPTION_KEY, SESSION_SECRET, PROXY_SHARED_SECRET y FRONTEND_URL. Si se activará correo, añadir las cinco variables SMTP. Añadir versiones antiguas de llaves solo durante migraciones de cifrado. Guardar siempre la credencial administrativa fuera de Render. [Servicios web](https://render.com/docs/web-services) · [Comprobaciones de salud](https://render.com/docs/health-checks)
+## 1. Supabase
 
-## Vercel
+Verifica el proyecto jrblpialcgmdicmlsnoj y sigue el [procedimiento de migración](../../database/migraciones.md). El primer db:check requiere una credencial PostgreSQL real. Verifica de nuevo tras instalar el rol limitado. Mantén Data API desactivada y el esquema fuera de la exposición. Conserva por separado la credencial administrativa y las llaves de datos existentes.
 
-Elegir frontend como directorio raíz. vercel.json configura compilación, SPA, cabeceras y reenvío de /api a la función proxy. Configurar RENDER_API_ORIGIN con el origen real *.onrender.com y PROXY_SHARED_SECRET con el mismo valor configurado en Render. Estas variables pertenecen al entorno de servidor de Vercel. Mantener las variables de PostgreSQL, cifrado y sesión solo en Render. El proxy preserva Set-Cookie y limita métodos, rutas, tiempos y tamaño.
+## 2. GitHub y CI
 
-Probar que Vercel reenvía el origen exacto y la dirección de cliente de x-vercel-forwarded-for, y que Render registra HTTPS antes de publicar. Verificar cookies __Host-, Secure, HttpOnly y SameSite=Strict desde el origen de Vercel. Confirmar que la API directa de Render rechaza /api sin autenticación de proxy. [Funciones Node.js](https://vercel.com/docs/functions/runtimes/node-js) · [Encabezados de petición de Vercel](https://vercel.com/docs/headers/request-headers)
+1. Autentica GitHub CLI en la cuenta personal autorizada, con permisos para repositorio privado y para publicar el workflow. Antes de publicar, ejecuta Gitleaks sobre todo el historial y confirma que el árbol esté limpio.
+2. Si el nombre está libre y no hay un remoto, ejecuta desde la raíz gh repo create SecureVault --private --source . --remote origin --push. Si el nombre ya existe, verifica la propiedad, privacidad e independencia antes de usar el remoto. Evita crear README o licencias remotas que interfieran con el historial local.
+3. Espera el resultado de GitHub Actions para el SHA que vas a desplegar. El flujo usa npm ci, ESLint, auditoría, PostgreSQL temporal para la integración, prueba del proxy, compilación y Gitleaks. No inicies el primer despliegue con una ejecución pendiente o fallida.
+4. Render y Vercel tienen despliegues automáticos desactivados en sus archivos de configuración. Si una protección de rama está disponible, exige los checks de CI. La promoción se hace manualmente desde el SHA verificado.
 
-## GitHub y aceptación
+## 3. Render Free
 
-Render y Vercel tienen despliegues automáticos desactivados. Crea el remoto propio de SecureVault y activa controles de rama que exijan lint, pruebas con PostgreSQL, compilación, auditorías npm y Gitleaks. Publica únicamente un commit verificado con aprobación explícita. Conserva la trazabilidad del commit desplegado y configura revisión de cambios, recuperación y alertas.
+1. En el panel independiente, crea un **Web Service** conectado solo al repositorio SecureVault. Confirma **Free**, rama **main**, entorno **Node**, raíz **backend**, construcción **npm ci**, arranque **npm start** y **Auto-Deploy Off**. El Blueprint fija estos valores y la ruta de salud **/health**. Render asigna PORT. Node 24 está declarado en el paquete.
+2. Usa la credencial de aplicación y agrega los nombres indicados abajo en **Environment**. FRONTEND_URL debe ser el origen de producción exacto previsto en el proyecto Vercel, verificado en su panel. Conserva las llaves locales usadas sobre el mismo almacenamiento. El secreto de proxy debe coincidir con el de Vercel.
+3. Despliega manualmente el SHA comprobado. Abre la URL HTTPS que asigna Render y verifica GET /health. Comprueba que la petición HTTP externa redirige a HTTPS. El proceso escucha solo después de comprobar el esquema y PostgreSQL con el rol limitado.
+4. Render termina TLS en el proxy inmediato. La sonda interna HTTP acepta únicamente GET o HEAD en /health. Las rutas /api mantienen la exigencia de HTTPS y además verifican el secreto del proxy y la IP enviada por Vercel. [Variables de Render](https://render.com/docs/environment-variables) · [Comprobaciones de salud](https://render.com/docs/health-checks) · [TLS de Render](https://render.com/docs/tls)
 
-Para la aceptación externa quedan conexión de Render a Supabase, ejecución de GitHub Actions en el remoto, flujo de correo SMTP, TLS de ambos orígenes, cookies a través del proxy y revisión de cabeceras. Si se necesitan ZAP, SSL Labs o Security Headers, sus resultados deberán corresponder a un despliegue real autorizado.
+## 4. Vercel Hobby
+
+1. En la cuenta personal, crea el proyecto independiente desde el repositorio privado de SecureVault. Elige **Vite**, raíz **frontend**, instalación **npm ci**, compilación **npm run build** y salida **dist**. Verifica el dominio del proyecto en el panel y usa ese origen en FRONTEND_URL de Render. Si el flujo de importación crea un primer despliegue, usa solo el SHA con CI verde.
+2. En **Settings → Environment Variables → Production**, configura RENDER_API_ORIGIN con el origen HTTPS real de Render y PROXY_SHARED_SECRET con el mismo secreto de Render. Estas variables se consumen en la función Node. Mantén el resto de los secretos en Render.
+3. Publica manualmente el SHA verificado y comprueba el dominio HTTPS final. Si cambió el origen del navegador, sincroniza FRONTEND_URL y vuelve a probar. La configuración local de Vercel queda fuera de Git.
+4. Verifica que /api conserve el método, Origin, códigos y Set-Cookie. El proxy construye Host para Render, conserva Origin del navegador y obtiene la IP del encabezado del proveedor. Confirma cookies Secure, HttpOnly, SameSite=Strict, Path=/ y prefijo __Host-. Los accesos directos a /api en Render sin secreto deben recibir 403. [Funciones Node de Vercel](https://vercel.com/docs/functions/runtimes/node-js) · [Encabezados de Vercel](https://vercel.com/docs/headers/request-headers)
+
+## Variables de servidor
+
+| Servicio | Variables |
+| --- | --- |
+| Render | NODE_ENV, PORT, FRONTEND_URL, DATABASE_URL, DATABASE_CA_CERT, DATA_ENCRYPTION_KEY, SESSION_SECRET, PROXY_SHARED_SECRET |
+| Render, rotación opcional | DATA_ENCRYPTION_KEY_VERSION, DATA_ENCRYPTION_PREVIOUS_KEYS |
+| Render Free, recuperación opcional | BREVO_API_KEY, BREVO_FROM |
+| Vercel | RENDER_API_ORIGIN, PROXY_SHARED_SECRET |
+| Otros entornos con salida SMTP, alternativa opcional | SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM |
+
+Render Free bloquea las salidas SMTP a 25, 465 y 587. Para recuperación, usa una cuenta Brevo independiente, verifica un remitente en **Senders, Domains & Dedicated IPs**, crea una llave para el servicio en **SMTP & API → API Keys** y configura BREVO_API_KEY y BREVO_FROM en Render. El transporte usa un destino HTTPS fijo. Brevo Free publica 300 envíos diarios. Si falta verificar el remitente, deja el transporte desactivado. Comprueba recepción con un buzón sintético que controle el usuario. [Límites de Render Free](https://render.com/docs/free) · [API de correo de Brevo](https://developers.brevo.com/reference/send-transac-email) · [Cuota de Brevo Free](https://help.brevo.com/hc/en-us/articles/208580669-FAQs-What-are-the-limits-of-the-Free-plan)
+
+## Aceptación y demostración
+
+Crea una cuenta de demostración normal por el formulario. Crea la primera cuenta administrativa desde una terminal privada con npm run admin:create, según la [guía de migraciones](../../database/migraciones.md). Usa contraseñas aleatorias del gestor, guardadas allí, y entrega las credenciales por un canal privado. Para verificar recuperación usa un buzón dedicado que el responsable pueda consultar.
+
+Verifica redirección HTTP, HSTS, CSP, Helmet, ausencia de cabeceras de versión y errores genéricos. Con dos cuentas dedicadas comprueba registro, inicio y cierre, revocación, CRUD y aislamiento de notas, perfil, administración y bitácora. Verifica que la API rechace mutaciones sin CSRF. Confirma persistencia, prefijo Argon2id y ciphertext mediante consultas de solo lectura sobre los registros sintéticos. Evita las pruebas de DDL y las suites con instancias desechables contra producción. Documenta SHA, URLs, tiempos de arranque y resultados reales. Las auditorías externas quedan fuera de esta verificación de humo.
