@@ -5,8 +5,8 @@ import { createApp } from '../src/app.js'
 
 const frontendOrigin = 'http://127.0.0.1:5173'
 
-async function start(t, production = false) {
-  const server = createApp({ production, frontendOrigin }).listen(0, '127.0.0.1')
+async function start(t, production = false, allowHealthProbe = false) {
+  const server = createApp({ production, frontendOrigin, allowHealthProbe }).listen(0, '127.0.0.1')
   await once(server, 'listening')
   t.after(() => new Promise((resolve, reject) => {
     server.close((error) => error ? reject(error) : resolve())
@@ -45,4 +45,16 @@ test('Producción rechaza HTTP y encabezados de proxy no confiables', async (t) 
   const response = await fetch(base + '/health', { headers: { 'X-Forwarded-Proto': 'https' } })
   assert.equal(response.status, 403)
   assert.deepEqual(await response.json(), { error: 'Se requiere HTTPS.' })
+})
+
+test('La sonda interna de Render solo permite leer /health', async (t) => {
+  const base = await start(t, true, true)
+  const status = await fetch(base + '/health')
+  assert.equal(status.status, 200)
+  assert.deepEqual(await status.json(), { status: 'ok' })
+  for (const [method, path] of [['GET', '/api/notes'], ['POST', '/health']]) {
+    const denied = await fetch(base + path, { method })
+    assert.equal(denied.status, 403)
+    await denied.text()
+  }
 })

@@ -2,6 +2,7 @@ node_modules/
 dist/
 coverage/
 .vite/
+.vercel/
 .env
 .env.*
 !.env.example
@@ -11,6 +12,7 @@ coverage/
 *.p12
 *.pfx
 *.crt
+*.cer
 *.log
 .npmrc
 .aws/

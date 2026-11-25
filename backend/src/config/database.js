@@ -17,20 +17,31 @@ export function readDatabaseConfig({ DATABASE_URL, DATABASE_CA_CERT } = process.
       || (url.username !== appUser && !(allowAdmin && url.username === adminUser))) {
     throw new Error('db_target_rejected')
   }
+  let password
+  try {
+    password = decodeURIComponent(url.password)
+  } catch {
+    throw new Error('db_password_encoding')
+  }
+  if (/^(?:\[?(?:YOUR[-_ ]*(?:DATABASE[-_ ]*)?PASSWORD|PASSWORD)\]?|CHANGE[-_ ]?ME|\.\.\.)$/i.test(password)) {
+    throw new Error('db_password_placeholder')
+  }
+
   return {
     url,
+    password,
     role: url.username === appUser ? APP_ROLE : 'postgres',
     ca: DATABASE_CA_CERT?.replaceAll('\\n', '\n').trim(),
   }
 }
 
 export function createDatabasePool(env = process.env, options) {
-  const { url, ca } = readDatabaseConfig(env, options)
+  const { url, ca, password } = readDatabaseConfig(env, options)
   const pool = new pg.Pool({
     host: url.hostname,
     port: 5432,
     user: url.username,
-    password: decodeURIComponent(url.password),
+    password,
     database: 'postgres',
     ssl: { rejectUnauthorized: true, minVersion: 'TLSv1.2', ca: ca || getCACertificates('bundled') },
     max: 5,
@@ -58,7 +69,7 @@ export async function verifyConnection(client, expectedRole) {
 }
 
 export function databaseFailure(error) {
-  if (['db_unconfigured', 'db_target_rejected', 'db_tls_unverified', 'db_identity_mismatch'].includes(error.message)) {
+  if (['db_unconfigured', 'db_target_rejected', 'db_tls_unverified', 'db_identity_mismatch', 'db_password_placeholder', 'db_password_encoding'].includes(error.message)) {
     return error.message
   }
   return /^[A-Z0-9_]{4,48}$/.test(error.code ?? '') ? error.code : 'db_check_failed'

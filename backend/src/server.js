@@ -27,6 +27,7 @@ try {
   const dummyHash = await hashPassword(randomToken())
   const app = createApp({
     ...config, trustProxy: config.production ? 1 : false,
+    allowHealthProbe: config.production && process.env.RENDER === 'true',
     api: { pool, encryption, sessionKey, sendReset, dummyHash, proxySecret },
   })
   const server = createServer({

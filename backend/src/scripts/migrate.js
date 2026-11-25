@@ -1,8 +1,9 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { parseEnv } from 'node:util'
-import { createHash, createHmac, pbkdf2Sync, randomBytes } from 'node:crypto'
+import { createHash } from 'node:crypto'
 import { APP_ROLE, createDatabasePool, databaseFailure, PROJECT_REF, readDatabaseConfig, verifyConnection } from '../config/database.js'
 import { transaction, first } from '../services/store.js'
+import { provisionApplicationRole } from '../services/provision-role.js'
 import { randomToken, validToken } from '../utils/crypto.js'
 import { updateLocalEnv } from '../utils/env-file.js'
 
@@ -11,16 +12,6 @@ const migrations = readdirSync(directory).filter((file) => /^\d{14}_[a-z_]+\.sql
 const options = { allowAdmin: true }
 let pool
 let appPool
-
-function scramVerifier(password) {
-  const salt = randomBytes(16)
-  const iterations = 65536
-  const salted = pbkdf2Sync(password, salt, iterations, 32, 'sha256')
-  const client = createHmac('sha256', salted).update('Client Key').digest()
-  const stored = createHash('sha256').update(client).digest('base64')
-  const server = createHmac('sha256', salted).update('Server Key').digest('base64')
-  return 'SCRAM-SHA-256$' + iterations + ':' + salt.toString('base64') + '$' + stored + ':' + server
-}
 
 try {
   let original = readFileSync('.env', 'utf8')
@@ -71,17 +62,7 @@ try {
         original = readFileSync('.env', 'utf8')
       }
       if (!validToken(password)) throw new Error('db_invalid_pending_password')
-      if (!canLogin) {
-        // The SQL receives only a salted SCRAM verifier, never the generated password.
-        // The extended protocol keeps the verifier out of the statement text.
-        await client.query('SET LOCAL log_parameter_max_length = 0')
-        await client.query('SET LOCAL log_parameter_max_length_on_error = 0')
-        await client.query("SELECT set_config('securevault.provisioning_verifier', $1, true)", [scramVerifier(password)])
-        await client.query(`DO $do$ BEGIN
-          EXECUTE format('ALTER ROLE securevault_app LOGIN PASSWORD %L',
-            current_setting('securevault.provisioning_verifier'));
-        END $do$`)
-      }
+      if (!canLogin) await provisionApplicationRole(client, password)
     }
     return protocol
   })
@@ -105,7 +86,7 @@ try {
   }
   console.log('Migraciones verificadas para SecureVault. TLS ' + tls + '.')
 } catch (error) {
-  const known = ['migration_checksum_mismatch', 'db_existing_app_password_required', 'db_invalid_pending_password', 'db_excess_privileges']
+  const known = ['migration_checksum_mismatch', 'db_existing_app_password_required', 'db_invalid_pending_password', 'db_excess_privileges', 'db_unsafe_provision_logging']
   console.error('Migración detenida. Código: ' + (known.includes(error.message) ? error.message : databaseFailure(error)))
   process.exitCode = 1
 } finally {

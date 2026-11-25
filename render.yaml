@@ -2,10 +2,12 @@ services:
   - type: web
     name: securevault-api
     runtime: node
+    plan: free
     rootDir: backend
     buildCommand: npm ci
     startCommand: npm start
-    autoDeployTrigger: off
+    healthCheckPath: /health
+    autoDeployTrigger: 'off'
     envVars:
       - key: NODE_ENV
         value: production

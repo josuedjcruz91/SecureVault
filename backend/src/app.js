@@ -5,7 +5,7 @@ import { createApi } from './routes/api.js'
 import { ApiError } from './utils/validation.js'
 import { logger } from './config/logger.js'
 
-export function createApp({ production, frontendOrigin, trustProxy = false, api }) {
+export function createApp({ production, frontendOrigin, trustProxy = false, allowHealthProbe = false, api }) {
   const app = express()
   app.disable('x-powered-by')
   app.set('trust proxy', trustProxy)
@@ -27,7 +27,9 @@ export function createApp({ production, frontendOrigin, trustProxy = false, api 
     next()
   })
   app.use((request, response, next) => {
-    if (production && !request.secure) {
+    const healthProbe = allowHealthProbe
+      && ['GET', 'HEAD'].includes(request.method) && request.path === '/health'
+    if (production && !request.secure && !healthProbe) {
       return response.status(403).json({ error: 'Se requiere HTTPS.' })
     }
     next()
