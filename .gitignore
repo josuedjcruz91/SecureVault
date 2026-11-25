@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+.vite/
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.log
+.npmrc
+.aws/
+.DS_Store
