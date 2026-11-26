@@ -59,7 +59,7 @@ Verifica redirección HTTP, HSTS, CSP, Helmet, ausencia de cabeceras de versión
 
 ## Estado actual
 
-El esquema y el rol limitado ya están activos en Supabase. El repositorio GitHub privado está publicado y pasó la primera ejecución de CI en main. Render está activo en https://securevault-mttw.onrender.com y Vercel en https://securevault-ashy.vercel.app, dentro del workspace Hobby secure-vault6. Vercel se publicó desde frontend por CLI tras aprobar CI y usa dos variables de servidor. Para finalizar la integración, fija FRONTEND_URL a https://securevault-ashy.vercel.app en el servicio existente de Render y guarda con Save and deploy para reutilizar su build vigente. La recuperación espera un remitente autorizado de Brevo. [Evidencia real](../evidence/produccion.md)
+El esquema y el rol limitado ya están activos en Supabase. El repositorio GitHub privado está publicado y pasó la primera ejecución de CI en main. Render está activo en https://securevault-mttw.onrender.com y Vercel en https://securevault-ashy.vercel.app, dentro del workspace Hobby secure-vault6. Vercel se publicó desde frontend por CLI tras aprobar CI y usa dos variables de servidor. El propietario configuró el origen definitivo en FRONTEND_URL. La comprobación independiente verificó CORS exacto y operaciones autenticadas a través del proxy. Render y Vercel conservan la promoción manual posterior a CI. La recuperación espera un remitente autorizado de Brevo. [Evidencia final](../evidence/validacion-final.md)
 
 ## Diagnóstico de arranque en Render
 

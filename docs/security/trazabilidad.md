@@ -1,43 +1,31 @@
 # Trazabilidad de SecureVault
 
-| RF | Implementación | Evidencia o pendiente |
+| RF | Control implementado | Estado y evidencia |
 | --- | --- | --- |
-| RF-01 Registro | Normalización, Zod, unicidad, Argon2id y rol inicial user. | PostgreSQL local y navegador. |
-| RF-02 Sesión | Cookie protegida, digests HMAC, expiración, renovación, cierre y revocación. | HTTP local y navegador. Cookie Secure y proxy pendientes de hosting real. |
-| RF-03 Roles | Autorización de servidor, UI protegida y protección del último admin. | Administrador sintético y usuario común en PostgreSQL local. Bootstrap hospedado pendiente. |
-| RF-04 Notas | CRUD, búsqueda privada, cifrado autenticado, paginación y cuota. | Dos usuarios, persistencia cifrada, acceso cruzado y navegación local. |
-| RF-05 Perfil | Cambios de nombre y contraseña, teléfono cifrado y enmascarado. | HTTP local y navegación del perfil. |
-| RF-06 Recuperación | Token efímero de un solo uso, consumo atómico y revocación. | Caducidad, concurrencia y transporte aislado probados. Recepción real pendiente. Transporte HTTPS para Render Free probado en aislamiento. |
-| RF-07 Administración | Cuentas, estado y roles; bitácora filtrable y alertas. | HTTP local. Operación administrativa remota y destino de alertas pendientes. |
-| RF-08 Salud | Respuesta mínima en Express. | Pruebas HTTP locales. |
+| RF-01 Registro | Zod, normalización, unicidad, Argon2id y rol inicial user. | **Producción.** Dos cuentas sintéticas registradas con HTTP 201. Hash verificado con transacción revertida. |
+| RF-02 Sesión | Cookie protegida, HMAC, renovación, expiración y revocación. | **Producción.** Inicio, persistencia, cierre y rechazo 401 tras revocación. Expiración en PostgreSQL aislado. |
+| RF-03 Roles | Autorización en servidor, UI protegida y protección del último admin. | **Parcial.** Usuario común recibe 403 en producción. Acceso positivo y cambio de rol en suite aislada. |
+| RF-04 Notas | CRUD, búsqueda privada, AES-GCM, RLS, paginación y cuota. | **Producción.** Operaciones, búsqueda, persistencia y tres rechazos 404 al operar sobre la nota ajena. Cifrado confirmado en Supabase. |
+| RF-05 Perfil | Cifrado del teléfono y presentación enmascarada. | **Producción.** Actualización autenticada y respuesta con solo cuatro cifras visibles. Cifrado confirmado en Supabase. |
+| RF-06 Recuperación | Token efímero, huella, consumo atómico y revocación. | **Bloqueado en producción.** HTTP 503. Caducidad, concurrencia, uso único y transporte verificados en aislamiento. |
+| RF-07 Administración | Lista de usuarios, estado, roles, bitácora filtrable y alerta. | **Parcial.** Administración y bitácora probadas con admin aislado. Producción verificó denegación a usuario común. |
+| RF-08 Salud | Respuesta mínima. | **Producción.** Render devolvió 200 y `{"status":"ok"}`. |
 
-OWASP Top 10 es una guía para verificar controles y riesgos, no una certificación del producto. [OWASP Top 10:2025](https://top10.owasp.org/2025/)
+## OWASP Top 10:2025
 
-| Categoría | Controles | Verificación y pendientes |
+Cada estado indica el alcance de la evidencia del 26 de noviembre de 2026. [Lista oficial de OWASP](https://top10.owasp.org/2025/)
+
+| Categoría | Mitigación y referencia | Evidencia y límites |
 | --- | --- | --- |
-| A01 Control de acceso | RLS, propiedad, revisión de sesión y rol, CSRF y proxy de destino fijo. | Verificado localmente. Permisos de Supabase y cabeceras de proxy hospedado pendientes. |
-| A02 Configuración | Helmet, CSP, HSTS, CORS exacto, guardia de origen y cookies seguras. | Cabeceras y rechazo HTTP local. HSTS/CSP y proxy reales pendientes. |
-| A03 Cadena de suministro | Lockfiles, npm ci, auditorías, Dependabot, Gitleaks y CI. | Auditorías y escaneo local. CI remota y reglas de rama pendientes. |
-| A04 Criptografía | Argon2id, AES-GCM y AAD, llaves versionadas, TLS autenticado. | Criptografía y persistencia verificadas. CA, hostname y autenticación de securevault_app verificados con TLS 1.3. |
-| A05 Inyección | Consultas parametrizadas, Zod, texto escapado por React, CSP. | Validaciones y manejo literal de texto probados localmente. |
-| A06 Diseño inseguro | STRIDE, fronteras, cuota de notas, límites, migraciones atómicas y mínimo privilegio. | Modelo documentado y rol probado localmente. Revisar permisos inherentes de Supabase. |
-| A07 Fallos de autenticación | Cuotas, bloqueo progresivo, sesión revocable, respuestas genéricas y recuperación de uso único. | Suite HTTP y PostgreSQL local. |
-| A08 Integridad | Checksums de migración, AAD, validación y CI. | Prueba de manipulación y contexto GCM. CI hospedada pendiente. SRI no aplica porque no hay scripts de CDN externos. |
-| A09 Registro y alertas | Pino con redacción, bitácora protegida contra modificación y alertas por fallos. | Evento de alerta local, pruebas de permisos y escaneo de salida. Notificación externa pendiente. |
-| A10 Excepciones | Manejo global genérico, límites, cierre ordenado y arranque con verificación. | Suite HTTP local y rechazo TLS observado. Operación prolongada y fallos de infraestructura pendientes. |
+| A01 Control de acceso | [Sesión y rol](../../backend/src/middleware/session.js), [propiedad de notas](../../backend/src/routes/notes.js), [RLS](../../database/migrations/20261125173538_securevault_schema.sql) y [destino fijo](../../frontend/api/proxy.js). | **Producción.** Acceso ajeno 404, rol común 403, sin sesión 401, CSRF 403. La consulta bajo RLS devolvió cero filas para la nota ajena. |
+| A02 Configuración | [Helmet, CORS y errores de Express](../../backend/src/app.js), [CSP y HSTS de Vercel](../../frontend/vercel.json). | **Parcial.** HTTPS, cabeceras, cookies y CORS exacto comprobados. La nota A o superior de SecurityHeaders queda pendiente. |
+| A03 Cadena de suministro | Lockfiles, npm ci, [Dependabot](../../.github/dependabot.yml) y [workflow](../../.github/workflows/ci.yml). | **Verificado.** npm audit devolvió cero, tres trabajos de CI aprobados y Gitleaks sin hallazgos. |
+| A04 Criptografía | [Argon2id, AES-GCM, HMAC](../../backend/src/utils/crypto.js) y [pool PostgreSQL](../../backend/src/config/database.js). | **Producción.** Supabase verificó TLS 1.3, hash Argon2id y tres campos cifrados. Certificados válidos en ambos dominios. SSL Labs calificó A+ y A en Vercel, y A+ en los dos endpoints de Render. |
+| A05 Inyección | PostgreSQL con parámetros, [esquemas estrictos](../../backend/src/utils/validation.js), renderizado de texto de React y CSP sin scripts inline. | **Parcial.** Revisión del código, validación y tratamiento literal en local. Evidencia específica de herramientas externas pendiente. |
+| A06 Diseño inseguro | [Modelo STRIDE](stride.md), [flujo de datos](../architecture/flujo.md), cuotas y base con permisos mínimos. | **Verificado.** Límites en suite aislada y controles de aislamiento en producción. Pruebas de carga fuera del alcance. |
+| A07 Fallos de autenticación | [Autenticación y cuotas](../../backend/src/routes/auth.js), sesiones revocables, mensajes genéricos y recuperación de uso único. | **Parcial.** Revocación pública aprobada. Expiración, bloqueo progresivo y 429 en la suite aislada. Correo público bloqueado. |
+| A08 Integridad del software o datos | [Checksums de migración](../../backend/src/scripts/migrate.js), AAD, revisión y CI. | **Verificado.** Prueba de alteración y contexto GCM en local. SRI y verificación JWT no aplican a recursos propios y sesiones opacas. |
+| A09 Registro y alertas | [Pino con redacción](../../backend/src/config/logger.js), [bitácora](../../backend/src/services/audit.js) y alerta por intentos fallidos. | **Parcial.** Prueba aislada de bitácora y alerta; permisos remotos de solo lectura e inserción en bitácora. Panel privado y alertas externas pendientes. |
+| A10 Manejo de condiciones excepcionales | [Errores genéricos](../../backend/src/app.js), [arranque por etapas](../../backend/src/config/startup.js), cierre y timeouts. | **Parcial.** Aprobó la suite con fallos de configuración y diagnóstico seguro. Reinicio por fallo y arranque en frío en producción sin corroborar. |
 
-## Estado de producción
-
-RF-01 a RF-08 se probaron localmente. La verificación pública está pendiente para las ocho funciones. Los controles A01 a A10 se prueban en el alcance indicado arriba. El TLS 1.3 autenticado del pooler se verificó sin SQL en esa misma conexión. Supabase respondió SELECT 1 por la vía del conector y no se aplicó DDL remoto. Consulte las [evidencias de publicación](../evidence/produccion.md).
-
-## Evidencia posterior a la migración
-
-RF-01 y RF-04 tienen evidencia adicional de inserción sintética, cifrado y aislamiento en Supabase. RF-08 respondió 200 desde el backend local conectado. RF-02 y A01 tienen evidencia adicional de rechazo 401 sin sesión y 403 sin CSRF. A03 cuenta con una ejecución inicial exitosa de GitHub Actions. A04 se verificó con TLS 1.3 para securevault_app. Las demás pruebas funcionales públicas, cabeceras de hosting y correo real permanecen pendientes.
-
-## Evidencia pública de fase 04
-
-- **RF-08** respondió 200 en Render. **RF-02** mostró 401 para rutas privadas sin sesión y 403 al omitir CSRF. RF-01 a RF-07 conservan la evidencia anterior de integración local. Sus operaciones autenticadas a través del dominio público esperan el origen definitivo en Render.
-- **A01 y A07** tienen evidencia de rutas privadas rechazadas y de exigencia de CSRF en el proxy público. **A02 y A04** tienen evidencia de HTTPS, CSP, HSTS y cookie CSRF Secure, HttpOnly, SameSite=Strict y Path=/. La cookie de sesión y el origen exacto requieren una prueba autenticada.
-- **A03 y A08** se verificaron para el frontend desplegado mediante CI, npm ci, auditoría, build y escaneo de secretos. **A05** cuenta con la regresión del proxy que descarta campos de enrutamiento y mantiene la validación estricta de las consultas. Los estados de **A06**, **A09** y **A10** se mantienen según las pruebas existentes. La entrega real de correo y el arranque en frío permanecen pendientes.
-
-[Resultados detallados](../evidence/produccion.md)
+[Evidencia reproducible y pendientes](../evidence/validacion-final.md) · [Checklist de la rúbrica](../evaluation/checklist.md)

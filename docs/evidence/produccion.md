@@ -1,4 +1,6 @@
-# Estado de publicación y verificación
+# Historial de publicación y verificación
+
+Los estados de esta página corresponden a cada fase histórica. La integración autenticada y el origen definitivo se verificaron después de fase 04. [Estado y resultados actuales](validacion-final.md)
 
 ## Supabase SecureVault
 

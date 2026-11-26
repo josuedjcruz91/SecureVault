@@ -6,7 +6,7 @@ Bóveda web para notas privadas y datos personales. Incluye cuentas, sesiones re
 
 - [Frontend de SecureVault](https://securevault-ashy.vercel.app)
 - [Sonda pública del backend](https://securevault-mttw.onrender.com/health)
-- [Evidencias de integración y estado del origen](docs/evidence/produccion.md)
+- [Validación de producción y pendientes](docs/evidence/validacion-final.md)
 - [Incidentes de puesta en producción](docs/evidence/incidentes.md)
 
 ## Instalación y arranque
@@ -52,6 +52,7 @@ El frontend local usa rutas relativas. Vercel usa RENDER_API_ORIGIN y PROXY_SHAR
 ~~~sh
 npm --prefix backend run lint
 npm --prefix frontend run lint
+npm --prefix frontend test
 npm --prefix frontend run build
 bash backend/tests/with-postgres.sh
 npm --prefix backend audit --audit-level=high
@@ -59,6 +60,19 @@ npm --prefix frontend audit --audit-level=high
 ~~~
 
 La suite crea su propia instancia PostgreSQL temporal por socket Unix privado y carga la migración. Si PostgreSQL está fuera del PATH, indica su directorio de binarios con PG_BIN. Usa cuentas sintéticas y captura correo con un transporte en memoria. npm --prefix backend test ejecuta las pruebas unitarias y HTTP básicas cuando la instancia de integración no está habilitada.
+
+## Reproducir el despliegue
+
+1. Verifica que la revisión haya pasado los tres trabajos de GitHub Actions. Confirma el proyecto Supabase independiente y prepara el esquema y rol mediante la [guía de migración](database/migraciones.md). El despliegue del servidor usa la identidad limitada.
+2. En el servicio Render existente, elige la raíz `backend`, build `npm ci`, inicio `npm start` y sonda `/health`. Configura las variables del servidor en el panel con el origen HTTPS final del frontend y conserva el puerto asignado.
+3. En Vercel enlaza `frontend` al proyecto existente de tipo Vite. Instala con `npm ci`, compila con `npm run build` y usa `dist` como salida. Configura `RENDER_API_ORIGIN` y `PROXY_SHARED_SECRET` solo para la función del servidor.
+4. Promueve la revisión aprobada desde los servicios existentes. Comprueba salud, redirección a HTTPS y una operación autenticada desde el frontend. La [guía de producción](docs/architecture/produccion.md) detalla los controles y ajustes.
+
+## Entregables del laboratorio
+
+- [Investigación de despliegue](docs/research/despliegue-produccion.pdf) y [checklist original contrastado](docs/evaluation/checklist.md).
+- [Informe de seguridad](docs/security/informe-final.md), [matriz RF y OWASP](docs/security/trazabilidad.md) y [evidencias finales](docs/evidence/validacion-final.md).
+- [Guion de demostración de 10 minutos](docs/evaluation/guion.md) y [cronología de incidentes](docs/evidence/incidentes.md).
 
 ## Referencias del repositorio
 
