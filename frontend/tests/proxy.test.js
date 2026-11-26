@@ -32,7 +32,7 @@ test('El proxy conserva cookies, restringe rutas y requiere un origen HTTPS de R
   }))
   assert.equal((await send('sv_path=notes&sv_path=auth')).status, 404)
   assert.equal((await send('sv_path=notes%2F..%2Fhealth')).status, 404)
-  const result = await send('sv_path=notes&q=registro')
+  const result = await send('sv_path=notes&path=notes&q=registro')
   assert.equal(result.status, 200)
   assert.equal(result.headers.getSetCookie().length, 2)
   assert.equal(result.headers.get('cache-control'), 'no-store')

@@ -21,6 +21,8 @@ export default {
     }
     if (!methods.has(request.method)) return errorResponse(405)
     incoming.searchParams.delete('sv_path')
+    // Vercel also appends the named rewrite capture to the request query.
+    incoming.searchParams.delete('path')
     target.pathname = '/api/' + route
     target.search = incoming.searchParams.toString()
 
