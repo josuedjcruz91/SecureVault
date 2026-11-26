@@ -27,7 +27,6 @@ try {
   const dummyHash = await hashPassword(randomToken())
   const app = createApp({
     ...config, trustProxy: config.production ? 1 : false,
-    allowHealthProbe: config.production && process.env.RENDER === 'true',
     api: { pool, encryption, sessionKey, sendReset, dummyHash, proxySecret },
   })
   const server = createServer({
@@ -38,8 +37,9 @@ try {
     process.exitCode = 1
     void pool.end()
   })
-  server.listen(config.port, config.production ? '0.0.0.0' : '127.0.0.1', () => {
-    logger.info({ port: config.port }, 'Servidor iniciado')
+  server.listen(config.port, config.host, () => {
+    const { address: host, port } = server.address()
+    logger.info({ event: 'http_listening', host, port, production: config.production }, 'Servidor iniciado')
   })
   for (const signal of ['SIGINT', 'SIGTERM']) {
     process.once(signal, () => {
