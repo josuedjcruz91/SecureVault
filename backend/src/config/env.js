@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
 const origin = z.url().refine((value) => {
-  const url = new URL(value)
-  return ['http:', 'https:'].includes(url.protocol) && url.origin === value
+  const url = URL.parse(value)
+  return url && ['http:', 'https:'].includes(url.protocol) && url.origin === value
 })
 
 const schema = z.object({
@@ -10,15 +10,22 @@ const schema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).optional(),
   RENDER: z.string().optional(),
   FRONTEND_URL: origin.optional(),
-}).refine(({ NODE_ENV, FRONTEND_URL, RENDER, PORT }) => {
-  if (RENDER === 'true' && PORT === undefined) return false
-  const production = NODE_ENV === 'production' || RENDER === 'true'
-  return !production || FRONTEND_URL?.startsWith('https://')
+}).superRefine(({ NODE_ENV, FRONTEND_URL, RENDER, PORT }, ctx) => {
+  if (RENDER === 'true' && PORT === undefined) {
+    ctx.addIssue({ code: 'custom', path: ['PORT'], message: 'Render necesita un puerto.' })
+  }
+  if ((NODE_ENV === 'production' || RENDER === 'true') && !FRONTEND_URL?.startsWith('https://')) {
+    ctx.addIssue({ code: 'custom', path: ['FRONTEND_URL'], message: 'Producción necesita un origen HTTPS.' })
+  }
 })
 
 export function readServerConfig(env = process.env) {
   const config = schema.safeParse(env)
-  if (!config.success) throw new Error('Configuración HTTP inválida.')
+  if (!config.success) {
+    const error = new Error('Configuración HTTP inválida.')
+    error.variables = [...new Set(config.error.issues.map(({ path }) => path[0]))]
+    throw error
+  }
   const onRender = config.data.RENDER === 'true'
   const production = config.data.NODE_ENV === 'production' || onRender
   return {

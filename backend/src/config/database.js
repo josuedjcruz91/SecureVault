@@ -1,3 +1,4 @@
+import { X509Certificate } from 'node:crypto'
 import { getCACertificates } from 'node:tls'
 import pg from 'pg'
 import { logger } from './logger.js'
@@ -5,7 +6,27 @@ import { logger } from './logger.js'
 export const PROJECT_REF = 'jrblpialcgmdicmlsnoj'
 export const APP_ROLE = 'securevault_app'
 
-export function readDatabaseConfig({ DATABASE_URL, DATABASE_CA_CERT } = process.env, { allowAdmin = false } = {}) {
+function readCa(value, required) {
+  const pem = value?.replaceAll('\\r\\n', '\n').replaceAll('\\n', '\n').trim()
+  if (!pem) {
+    if (required) throw new Error('db_ca_required')
+    return undefined
+  }
+
+  const pattern = /-----BEGIN CERTIFICATE-----[\s\S]+?-----END CERTIFICATE-----/g
+  const certificates = pem.match(pattern)
+  if (!certificates || pem.replace(pattern, '').trim()) throw new Error('db_ca_invalid')
+  try {
+    if (!certificates.every((certificate) => new X509Certificate(certificate).ca)) {
+      throw new Error()
+    }
+  } catch {
+    throw new Error('db_ca_invalid')
+  }
+  return pem
+}
+
+export function readDatabaseConfig({ DATABASE_URL, DATABASE_CA_CERT } = process.env, { allowAdmin = false, requireCa = false } = {}) {
   if (!DATABASE_URL) throw new Error('db_unconfigured')
   const url = URL.parse(DATABASE_URL)
   const appUser = APP_ROLE + '.' + PROJECT_REF
@@ -31,7 +52,7 @@ export function readDatabaseConfig({ DATABASE_URL, DATABASE_CA_CERT } = process.
     url,
     password,
     role: url.username === appUser ? APP_ROLE : 'postgres',
-    ca: DATABASE_CA_CERT?.replaceAll('\\n', '\n').trim(),
+    ca: readCa(DATABASE_CA_CERT, requireCa),
   }
 }
 
@@ -68,9 +89,40 @@ export async function verifyConnection(client, expectedRole) {
   return socket.getProtocol()
 }
 
+const knownErrors = new Set([
+  'db_unconfigured', 'db_target_rejected', 'db_tls_unverified', 'db_identity_mismatch',
+  'db_password_placeholder', 'db_password_encoding', 'db_ca_required', 'db_ca_invalid',
+])
+const timeoutMessages = new Map([
+  ['timeout exceeded when trying to connect', 'db_connect_timeout'],
+  ['Connection terminated due to connection timeout', 'db_connect_timeout'],
+  ['Query read timeout', 'db_query_timeout'],
+])
+
 export function databaseFailure(error) {
-  if (['db_unconfigured', 'db_target_rejected', 'db_tls_unverified', 'db_identity_mismatch', 'db_password_placeholder', 'db_password_encoding'].includes(error.message)) {
-    return error.message
+  if (knownErrors.has(error?.message)) return error.message
+  if (timeoutMessages.has(error?.message)) return timeoutMessages.get(error.message)
+  return /^[A-Z0-9_]{4,48}$/.test(error?.code ?? '') ? error.code : 'db_check_failed'
+}
+
+export function databaseDiagnostic(error) {
+  const reason = databaseFailure(error)
+  if (['db_ca_required', 'db_ca_invalid'].includes(reason)) {
+    return { reason, category: 'configuration', variables: ['DATABASE_CA_CERT'] }
   }
-  return /^[A-Z0-9_]{4,48}$/.test(error.code ?? '') ? error.code : 'db_check_failed'
+  if (reason === '28P01' || reason === '28000') return { reason, category: 'authentication' }
+  if (['ENOTFOUND', 'EAI_AGAIN', 'ENODATA'].includes(reason)) return { reason, category: 'dns' }
+  if (['db_connect_timeout', 'db_query_timeout', 'ETIMEDOUT', '57014'].includes(reason)) {
+    return { reason, category: 'timeout' }
+  }
+  if (['ECONNREFUSED', 'ECONNRESET', 'EHOSTUNREACH', 'ENETUNREACH', 'EPIPE'].includes(reason)) {
+    return { reason, category: 'network' }
+  }
+  if (reason === 'db_tls_unverified' || /^(ERR_TLS_|ERR_SSL_|ERR_OSSL_|CERT_|SELF_SIGNED_|DEPTH_ZERO_|UNABLE_TO_)/.test(reason)) {
+    return { reason, category: 'tls' }
+  }
+  if (['db_unconfigured', 'db_target_rejected', 'db_password_placeholder', 'db_password_encoding'].includes(reason)) {
+    return { reason, category: 'configuration', variables: ['DATABASE_URL'] }
+  }
+  return { reason, category: reason === 'db_identity_mismatch' ? 'identity' : 'database' }
 }

@@ -1,4 +1,4 @@
-import { createDatabasePool, databaseFailure, PROJECT_REF, readDatabaseConfig, verifyConnection } from './database.js'
+import { createDatabasePool, databaseDiagnostic, PROJECT_REF, readDatabaseConfig, verifyConnection } from './database.js'
 import { logger } from './logger.js'
 
 let pool
@@ -15,9 +15,9 @@ try {
     databaseVerified: true, roleVerified: true, restrictedRole: role !== 'postgres',
   }, 'SELECT 1 AS connected verificado')
 } catch (error) {
-  const reason = databaseFailure(error)
-  logger.error({ event: 'db_check_failed', reason }, 'No se pudo verificar PostgreSQL')
-  process.exitCode = reason === 'db_unconfigured' ? 2 : 1
+  const diagnostic = databaseDiagnostic(error)
+  logger.error({ event: 'db_check_failed', ...diagnostic }, 'No se pudo verificar PostgreSQL')
+  process.exitCode = diagnostic.reason === 'db_unconfigured' ? 2 : 1
 } finally {
   client?.release()
   await pool?.end()

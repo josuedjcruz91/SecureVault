@@ -60,3 +60,15 @@ Verifica redirección HTTP, HSTS, CSP, Helmet, ausencia de cabeceras de versión
 ## Estado actual
 
 El esquema y el rol limitado ya están activos en Supabase. El repositorio GitHub privado está publicado y pasó la primera ejecución de CI en main. La configuración de Render, Vercel y Brevo espera acceso a cuentas independientes. [Evidencia real](../evidence/produccion.md)
+
+## Diagnóstico de arranque en Render
+
+En el servicio existente, verifica Environment antes de un nuevo despliegue. El proceso toma variables inyectadas por Render y no exige un archivo .env. Guarda con **Save only** y usa el commit aprobado en **Manual Deploy → Deploy a specific commit**.
+
+- Conserva NODE_ENV=production y el PORT asignado por Render. FRONTEND_URL requiere el origen HTTPS exacto, sin barra final, ruta ni comillas pegadas.
+- Copia DATABASE_URL del rol limitado y del Session pooler del proyecto SecureVault, puerto 5432 y base postgres. El usuario es securevault_app seguido de un punto y jrblpialcgmdicmlsnoj. Conserva la contraseña codificada una sola vez y la URI sin parámetros ni fragmentos.
+- Pega DATABASE_CA_CERT como PEM oficial completo, preferentemente con saltos de línea reales, sin comillas envolventes. También se admiten saltos escapados LF y CRLF. TLS sigue validando cadena y hostname con node-postgres.
+- Conserva las llaves existentes DATA_ENCRYPTION_KEY, SESSION_SECRET y PROXY_SHARED_SECRET. Mantén las variables de versión si ya se utilizan. DATABASE_PROVISION_PASSWORD y .env.migration pertenecen al aprovisionamiento local. El servicio no necesita esas credenciales.
+- Si habilitas correo, configura el proveedor elegido de forma completa. Si el correo no se usa, deja sus variables vacías.
+
+En los logs, la secuencia correcta es db_ready y luego http_listening. Si aparece http_startup_error, registra únicamente stage, category, reason y variables. Un nombre de variable en configuration identifica qué corregir. Authentication indica rechazo del usuario o contraseña del pooler. TLS indica validación de la conexión. DNS, network y timeout indican que debe comprobarse la salida desde Render hacia el host del Session pooler antes de repetir. Permissions indica que debe verificarse el acceso al esquema con el rol limitado. [Variables en Render](https://render.com/docs/configure-environment-variables) · [Conexiones en Supabase](https://supabase.com/docs/guides/database/connecting-to-postgres) · [TLS en node-postgres](https://node-postgres.com/features/ssl)
