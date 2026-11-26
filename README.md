@@ -2,6 +2,13 @@
 
 Bóveda web para notas privadas y datos personales. Incluye cuentas, sesiones revocables, notas cifradas, perfil, recuperación por correo y administración. La aplicación se probó contra PostgreSQL aislado y el backend inició contra Supabase con el rol limitado. El [repositorio privado está publicado en GitHub](https://github.com/josuedjcruz91/SecureVault). Consulta el [estado de Supabase y del despliegue](docs/evidence/produccion.md) antes de iniciarla con el pooler.
 
+## Producción
+
+- [Frontend de SecureVault](https://securevault-ashy.vercel.app)
+- [Sonda pública del backend](https://securevault-mttw.onrender.com/health)
+- [Evidencias de integración y estado del origen](docs/evidence/produccion.md)
+- [Incidentes de puesta en producción](docs/evidence/incidentes.md)
+
 ## Instalación y arranque
 
 Requiere Node.js 24, npm 11 y Git. Desde la raíz:

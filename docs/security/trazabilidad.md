@@ -33,3 +33,11 @@ RF-01 a RF-08 se probaron localmente. La verificación pública está pendiente 
 ## Evidencia posterior a la migración
 
 RF-01 y RF-04 tienen evidencia adicional de inserción sintética, cifrado y aislamiento en Supabase. RF-08 respondió 200 desde el backend local conectado. RF-02 y A01 tienen evidencia adicional de rechazo 401 sin sesión y 403 sin CSRF. A03 cuenta con una ejecución inicial exitosa de GitHub Actions. A04 se verificó con TLS 1.3 para securevault_app. Las demás pruebas funcionales públicas, cabeceras de hosting y correo real permanecen pendientes.
+
+## Evidencia pública de fase 04
+
+- **RF-08** respondió 200 en Render. **RF-02** mostró 401 para rutas privadas sin sesión y 403 al omitir CSRF. RF-01 a RF-07 conservan la evidencia anterior de integración local. Sus operaciones autenticadas a través del dominio público esperan el origen definitivo en Render.
+- **A01 y A07** tienen evidencia de rutas privadas rechazadas y de exigencia de CSRF en el proxy público. **A02 y A04** tienen evidencia de HTTPS, CSP, HSTS y cookie CSRF Secure, HttpOnly, SameSite=Strict y Path=/. La cookie de sesión y el origen exacto requieren una prueba autenticada.
+- **A03 y A08** se verificaron para el frontend desplegado mediante CI, npm ci, auditoría, build y escaneo de secretos. **A05** cuenta con la regresión del proxy que descarta campos de enrutamiento y mantiene la validación estricta de las consultas. Los estados de **A06**, **A09** y **A10** se mantienen según las pruebas existentes. La entrega real de correo y el arranque en frío permanecen pendientes.
+
+[Resultados detallados](../evidence/produccion.md)

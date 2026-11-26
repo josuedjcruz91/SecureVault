@@ -63,3 +63,20 @@ Render informó instalación correcta y salida 1 antes de abrir un puerto con 48
 Se añadieron las etapas de configuración HTTP, cifrado, sesión, proxy y correo, así como las etapas de PostgreSQL y listener. Los errores imprimen únicamente etapa, categoría, código y, cuando procede, nombres de variables. El arranque en producción exige la CA PEM oficial, admite saltos de línea reales y escapados, mantiene validación de cadena y hostname, y verifica el rol limitado y los permisos del esquema antes de escuchar.
 
 La reproducción local ejecutó el servidor desde un directorio sin .env, con variables de proceso, el PEM escapado y el mismo acceso limitado verificado a Supabase. El proceso informó db_ready con TLS 1.3 y escuchó en 0.0.0.0:18734. Desde una interfaz distinta de loopback, /health devolvió 200 y una petición a la API sin el secreto del proxy devolvió 403. Se probaron además configuraciones inválidas y la ausencia de valores sensibles en la salida. El origen HTTPS de la reproducción era reservado para pruebas. El DNS, la conectividad de salida y los valores reales de Render siguen pendientes de comprobación en Oregon.
+
+## Fase 04. Publicación del frontend e integración
+
+| Verificación | Resultado |
+| --- | --- |
+| Render | Servicio existente confirmado en https://securevault-mttw.onrender.com. GET /health respondió 200 con {"status":"ok"}. El usuario confirmó Live y conexión PostgreSQL TLS 1.3 con rol restringido. |
+| Vercel | La CLI autenticó a josuedjcruz91 y la API confirmó el plan Hobby del workspace secure-vault6. La lista inicial estaba vacía. Se creó un proyecto securevault y se vinculó al directorio frontend. Build real con npm ci, npm run build y salida dist. [Frontend](https://securevault-ashy.vercel.app) · [Despliegue final](https://vercel.com/secure-vault6/securevault/B19hSruoy7fPU1C73PLDL3rjEHrW) |
+| Secretos y proxy | RENDER_API_ORIGIN y PROXY_SHARED_SECRET quedaron en las variables de producción del servidor Vercel. El secreto existente fue aceptado por Render y llegó a través de la función proxy. El navegador recibió únicamente la cookie y el token CSRF previstos. |
+| Incidente de enrutamiento | La ruta reescrita GET /api/notes devolvía 400 mientras la función directa devolvía 401. El parámetro de captura adicional path reproducía el fallo en la llamada directa. Se retiraron los parámetros de enrutamiento antes de reenviar y se añadió un caso de regresión. El nuevo despliegue devolvió 401 en notas con y sin consulta. |
+| SPA, HTTPS y cliente | Las rutas /, /entrar y /app/notas devolvieron 200 al acceder directamente por HTTPS con CSP y HSTS. Chrome comprobó 1440×900 y 390×844 sin desbordamiento horizontal y la redirección del enlace privado a inicio de sesión. |
+| Seguridad pública | Sesión y lista de notas sin autenticación devolvieron 401. La mutación sin CSRF y la de origen ajeno devolvieron 403. La cookie CSRF __Host- llegó con HttpOnly, Secure, SameSite=Strict y Path=/. |
+| Origen de Render | El origen del frontend no apareció en el encabezado CORS del backend y una mutación con CSRF válido desde ese origen devolvió 403. La sesión de trabajo carece de acceso al panel de Render. Debe actualizarse FRONTEND_URL al dominio definitivo. |
+| Pruebas dependientes del origen | Pendientes registro, sesión autenticada y cierre, CRUD e aislamiento a través del proxy, perfil, cookie de sesión y denegación administrativa para un usuario autenticado. La prueba no creó cuentas mientras el origen estaba bloqueado. |
+| Brevo y arranque en frío | Faltan pruebas de recepción con un remitente autorizado. No se comprobó el estado de suspensión de Render antes de consultar la sonda. |
+| Validación | 27 pruebas de backend y una del proxy. ESLint, build y auditorías pasaron con cero vulnerabilidades. Gitleaks no detectó secretos. CI del commit desplegado e4023b1 pasó en los tres trabajos. [GitHub Actions](https://github.com/josuedjcruz91/SecureVault/actions/runs/45775358389) |
+
+[Registro de incidentes](incidentes.md)
