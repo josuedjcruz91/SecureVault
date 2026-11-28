@@ -10,7 +10,7 @@ flowchart LR
   browser["Navegador"] -->|"HTTPS · mismo origen"| vercel
   vercel -->|"HTTPS · proxy autenticado"| render
   render -->|"TLS verificado · Session pooler"| supabase[("Supabase · securevault")]
-  render -->|"HTTPS · opcional"| mail["Brevo · recuperación"]
+  render -->|"HTTPS · transaccional"| mail["Brevo · recuperación"]
 ~~~
 
 ## 1. Supabase
@@ -59,7 +59,7 @@ Verifica redirección HTTP, HSTS, CSP, Helmet, ausencia de cabeceras de versión
 
 ## Estado actual
 
-El esquema y el rol limitado ya están activos en Supabase. El repositorio GitHub privado está publicado y pasó la primera ejecución de CI en main. Render está activo en https://securevault-mttw.onrender.com y Vercel en https://securevault-ashy.vercel.app, dentro del workspace Hobby secure-vault6. Vercel se publicó desde frontend por CLI tras aprobar CI y usa dos variables de servidor. El propietario configuró el origen definitivo en FRONTEND_URL. La comprobación independiente verificó CORS exacto y operaciones autenticadas a través del proxy. Render y Vercel conservan la promoción manual posterior a CI. La recuperación espera un remitente autorizado de Brevo. [Evidencia final](../evidence/validacion-final.md)
+El esquema y el rol limitado ya están activos en Supabase. El repositorio GitHub privado está publicado y pasó la primera ejecución de CI en main. Render está activo en https://securevault-mttw.onrender.com y Vercel en https://securevault-ashy.vercel.app, dentro del workspace Hobby secure-vault6. Vercel se publicó desde frontend por CLI tras aprobar CI y usa dos variables de servidor. El propietario configuró el origen definitivo en FRONTEND_URL. La comprobación independiente verificó CORS exacto y operaciones autenticadas a través del proxy. Render y Vercel conservan la promoción manual posterior a CI. El propietario confirmó posteriormente el remitente verificado y la recuperación completa en producción. [Integración de Brevo](brevo.md). [Evidencia final](../evidence/validacion-final.md)
 
 ## Diagnóstico de arranque en Render
 

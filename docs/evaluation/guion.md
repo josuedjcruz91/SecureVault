@@ -12,6 +12,8 @@ Preparar dos cuentas de usuario sintéticas y una nota desechable. Abrir el siti
 | 05:30–06:30 | Mostrar el control CSRF. La evidencia empareja una operación autorizada con una solicitud que carecía del token esperado y devolvió 403. Mostrar únicamente estados y banderas. |
 | 06:30–07:30 | Cerrar la sesión y comprobar la vuelta a inicio de sesión. Mostrar la evidencia del rechazo 401 de la sesión revocada. Borrar la nota sintética desde la cuenta propietaria. |
 | 07:30–08:45 | Mostrar el resultado de almacenamiento cifrado, el rol PostgreSQL, la matriz OWASP y CI. Explicar la diferencia entre Argon2id, AES-GCM y huellas de sesión. |
-| 08:45–10:00 | Explicar dos incidentes, binding y origen del navegador. Cerrar con la evidencia de recuperación, herramientas externas y accesos que falten. |
+| 08:45–10:00 | Explicar dos incidentes, binding y origen del navegador. Mostrar el registro del propietario sobre recepción, cambio de contraseña, nuevo inicio de sesión y conservación de «Prueba de producción». Resumir las pruebas aisladas y señalar los escáneres pendientes. |
 
 Los tres controles que deben quedar visibles son aislamiento de notas, autorización por rol y CSRF. Mantener la reproducción dentro de SecureVault con datos del equipo. El guion está preparado para que el equipo haga la presentación en vivo o la grabe.
+
+Para RF-06, mostrar el registro saneado con la recepción confirmada. Mantener fuera de pantalla el buzón, la URL de recuperación, la contraseña y los paneles con credenciales.

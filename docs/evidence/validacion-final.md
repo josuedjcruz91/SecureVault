@@ -1,6 +1,6 @@
 # Validación final de SecureVault
 
-Verificación del 26 de noviembre de 2026, hora de Costa Rica. Frontend desplegado desde `e4023b1`, backend desde `6c478c6`. Los despliegues se conservaron. El propietario había confirmado el acceso al dashboard y la persistencia de una nota al recargar. La verificación de esta fecha usó cuentas independientes con direcciones reservadas bajo `example.invalid`.
+Línea base del 26 de noviembre de 2026, hora de Costa Rica. Frontend desplegado desde `e4023b1`, backend desde `6c478c6`. Los despliegues se conservaron. El propietario había confirmado el acceso al dashboard y la persistencia de una nota al recargar. La verificación de esta fecha usó cuentas independientes con direcciones reservadas bajo `example.invalid`.
 
 | Área | Alcance | Resultado |
 | --- | --- | --- |
@@ -10,11 +10,11 @@ Verificación del 26 de noviembre de 2026, hora de Costa Rica. Frontend desplega
 | RF-04 | API pública con dos cuentas | Alta 201, lectura, búsqueda, edición y eliminación 204. Consultar, editar y borrar desde la otra cuenta devolvieron 404. La nota de prueba se eliminó y las sesiones se cerraron. Las cuentas sintéticas registradas permanecen en la base. |
 | RF-05 | API pública | Actualización de teléfono ficticio con contraseña vigente. Perfil devolvió únicamente las últimas cuatro cifras del teléfono. |
 | RF-03, RF-07 | Público y PostgreSQL aislado | Usuario común recibió 403 en la ruta administrativa pública. En la suite aislada se comprobaron acceso con rol admin, cambio de rol, protección del último admin, bitácora y alerta. Administración positiva en producción pendiente. |
-| RF-06 | Público y PostgreSQL aislado | **Bloqueado en producción.** La solicitud de una cuenta inexistente devolvió 503. La suite aislada verificó expiración, uso único atómico frente a concurrencia y revocación de sesiones. Entrega real pendiente. |
+| RF-06 | Público y PostgreSQL aislado | **Verificado manualmente en producción por el propietario.** Solicitó el correo desde el frontend público, lo recibió, abrió el enlace, cambió la contraseña e inició sesión con la nueva. La cuenta siguió activa y conservó «Prueba de producción». La suite aislada verificó expiración, consumo atómico concurrente, uso único y revocación de sesiones. La prueba de transporte simula la respuesta de Brevo. El 503 del 26 de noviembre queda como antecedente. |
 | Origen y CSRF | API y sonda | Render devolvió el origen exacto de Vercel y omitió el encabezado CORS para el origen de prueba ajeno. Mutaciones sin CSRF o con origen ajeno devolvieron 403. Sin sesión, las rutas privadas devolvieron 401. |
 | Cookies | Respuestas de la API pública | Cookies de CSRF y sesión con prefijo `__Host-`, HttpOnly, Secure, SameSite=Strict y Path=/, sin divulgar valores. |
 | Cabeceras | GET de portada y de `/health` | Ambas respuestas incluyeron CSP, HSTS de 31 536 000 segundos, X-Content-Type-Options, X-Frame-Options y Referrer-Policy. CSP en Vercel restringe scripts a su propio origen y deniega incrustación. Permissions-Policy no apareció en las dos respuestas. |
-| Pooler y esquema | Supabase SecureVault mediante `pg` | `db:check` verificó `SELECT 1`, proyecto `jrblpialcgmdicmlsnoj`, TLS 1.3 autorizado con CA configurada y rol limitado. |
+| Pooler y esquema | Supabase SecureVault mediante `pg` | `db:check` verificó `SELECT 1`, proyecto independiente de SecureVault, TLS 1.3 autorizado con CA configurada y rol limitado. |
 | Cifrado remoto y RLS | Transacción sintética revertida | 6 tablas con RLS, 13 políticas y 0 tablas con FORCE RLS. El rol no tiene BYPASSRLS, SUPERUSER, CREATEROLE, CREATEDB, REPLICATION o CREATE en el esquema; la bitácora carece de permisos de modificación y borrado para ese rol. Un segundo usuario recibió 0 filas al consultar la nota. Se recuperaron en memoria los campos sintéticos tras comprobar los sobres cifrados de título, cuerpo y teléfono, y el prefijo Argon2id del hash persistido. Se verificó la reversión. |
 | Render Free | Sonda pública | Muestra de 0,255 s hasta el primer byte después de otras solicitudes. Arranque en frío sin corroborar. Para medirlo, dejar 15 minutos sin peticiones, corroborar el descanso en Events/Logs y cruzar la primera solicitud después de la espera con la salida del proceso. [Render Free](https://render.com/docs/free) |
 | Regresión | Entorno local | 27 pruebas del backend con PostgreSQL aislado y una prueba del proxy. ESLint y build aprobados. `npm audit` devolvió cero vulnerabilidades en ambos paquetes. |
@@ -36,3 +36,7 @@ El proxy de Vercel toma el destino y el secreto compartido del entorno de la fun
 - **OWASP ZAP Baseline:** pendiente. El entorno no tenía Docker ni el escáner Baseline disponible; el único Java instalado era 8. [Documentación de ZAP](https://www.zaproxy.org/docs/docker/baseline-scan/)
 
 [Informe de seguridad](../security/informe-final.md) · [Registro de incidentes](incidentes.md) · [Checklist del laboratorio](../evaluation/checklist.md)
+
+## Evidencia de cierre de RF-06
+
+La confirmación del propietario se registró el 28 de noviembre de 2026. Informó remitente verificado, clave limitada a correos transaccionales y ambas variables configuradas en Render. Informó también un despliegue exitoso de 20,5 s. Esa duración corresponde al despliegue observado. La fecha exacta y la revisión de ese despliegue no se suministraron. El registro narrativo es la evidencia disponible de la recepción y del recorrido completo. [Integración y alcance](../architecture/brevo.md)

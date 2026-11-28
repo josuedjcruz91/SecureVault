@@ -82,3 +82,7 @@ La reproducción local ejecutó el servidor desde un directorio sin .env, con va
 | Validación | 27 pruebas de backend y una del proxy. ESLint, build y auditorías pasaron con cero vulnerabilidades. Gitleaks no detectó secretos. CI del commit desplegado e4023b1 pasó en los tres trabajos. [GitHub Actions](https://github.com/josuedjcruz91/SecureVault/actions/runs/45775358389) |
 
 [Registro de incidentes](incidentes.md)
+
+## Cierre posterior de recuperación
+
+Las observaciones anteriores corresponden a fases históricas. El cierre de RF-06 se registró el 28 de noviembre con evidencia manual del propietario. [Validación final consolidada](validacion-final.md#evidencia-de-cierre-de-rf-06)

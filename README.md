@@ -8,6 +8,9 @@ Bóveda web para notas privadas y datos personales. Incluye cuentas, sesiones re
 - [Sonda pública del backend](https://securevault-mttw.onrender.com/health)
 - [Validación de producción y pendientes](docs/evidence/validacion-final.md)
 - [Incidentes de puesta en producción](docs/evidence/incidentes.md)
+- [Brevo, mínimo privilegio y límites de entrega](docs/architecture/brevo.md)
+
+El propietario verificó manualmente RF-06 en producción. Recibió el correo enviado mediante Brevo, restableció la contraseña e inició sesión con la nueva. La cuenta siguió activa y conservó la nota «Prueba de producción». Las pruebas automáticas de recuperación usan un entorno aislado. [Registro del cierre](docs/evidence/validacion-final.md#evidencia-de-cierre-de-rf-06)
 
 ## Instalación y arranque
 
